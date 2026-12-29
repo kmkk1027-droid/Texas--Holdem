@@ -1,16 +1,26 @@
 {
   "name": "텍사스 홀덤",
   "short_name": "홀덤",
-  "description": "AI 상대 3명과 즐기는 무료 노리밋 텍사스 홀덤 웹 게임",
+  "description": "토스·애플 화이트 감성의 미니멀 텍사스 홀덤 웹 게임",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#08120C",
-  "theme_color": "#0B3322",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
   "lang": "ko",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
