@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B3322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="텍사스 홀덤">
+<meta property="og:title" content="텍사스 홀덤">
+<meta property="og:description" content="링크 하나로 바로 즐기는 무료 노리밋 텍사스 홀덤">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>텍사스 홀덤</title>
+<style>
+/*
+ * Material / World exploration:
+ * 1) A walnut & emerald wool felt private poker table with brass buttons and linen cards
+ * 2) A brushed-steel casino cage tray with clay chips
+ * 3) A dimly lit green-lamp saloon card table
+ * Chosen: Private emerald wool felt poker table framed by dark walnut rail (#09140E -> #0E3B27 -> #145236),
+ * cream linen cards (#FAF6EC), brass gold accents (#E2B857), crisp Barlow Condensed / Bodoni Moda numerals
+ * and Pretendard Korean labels. Everything sits directly on the table oval edge-to-edge.
+ */
+
+:root {
+  --bg-outer: #08120C;
+  --rail-dark: #1B120C;
+  --rail-mid: #322116;
+  --felt-deep: #0B3322;
+  --felt-mid: #104930;
+  --felt-bright: #165D3E;
+  --stitch: rgba(226, 184, 87, 0.28);
+  --gold: #E2B857;
+  --gold-bright: #F4D585;
+  --gold-dim: rgba(226, 184, 87, 0.16);
+  --cream: #FAF6EC;
+  --cream-edge: #E5DEC9;
+  --ink-dark: #16181D;
+  --suit-red: #C01E28;
+  --text-main: #F6F4EE;
+  --text-muted: rgba(246, 244, 238, 0.68);
+  --panel: rgba(8, 22, 15, 0.72);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --btn-fold: #3A2226;
+  --btn-fold-border: #8D434B;
+  --btn-call: #1A3A2B;
+  --btn-call-border: #4A9E74;
+  --btn-raise: #C6962D;
+  --btn-raise-ink: #13110A;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-outer);
+  color: var(--text-main);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse 92% 72% at 50% 44%, var(--felt-bright) 0%, var(--felt-mid) 44%, var(--felt-deep) 78%, var(--bg-outer) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle wool felt grain */
+.app-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(rgba(255,255,255,0.03) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(0,0,0,0.06) 0.7px, transparent 0.7px);
+  background-size: 6px 6px, 9px 9px;
+  background-position: 0 0, 3px 4px;
+  opacity: 0.7;
+}
+
+/* Center oval felt stitched border */
+.felt-oval {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 680px);
+  height: min(62dvh, 520px);
+  border-radius: 999px;
+  border: 2px solid rgba(226, 184, 87, 0.22);
+  box-shadow:
+    inset 0 0 0 10px rgba(7, 24, 15, 0.2),
+    inset 0 0 80px rgba(0, 0, 0, 0.28),
+    0 0 0 12px rgba(27, 18, 12, 0.55),
+    0 0 0 15px rgba(226, 184, 87, 0.22);
+  pointer-events: none;
+}
+
+.felt-oval::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--stitch);
+}
+
+/* Top bar */
+.top-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 10px) 14px 6px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-title {
+  font-family: "Bodoni Moda", "Hahmlet", serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.meta-pill {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  min-width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(7, 20, 13, 0.62);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.icon-btn:active { transform: scale(0.94); background: rgba(226, 184, 87, 0.2); }
+
+/* Table main play area */
+.table-stage {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 10px 6px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Opponents row */
+.opponents-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+  padding-top: 2px;
+}
+
+.seat {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 7px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.18s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  min-width: 0;
+}
+
+.seat.folded {
+  opacity: 0.42;
+  filter: grayscale(0.4);
+}
+
+.seat.active-turn {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(244, 213, 133, 0.42), 0 8px 22px rgba(0, 0, 0, 0.45);
+  transform: translateY(-2px);
+}
+
+.seat.winner {
+  border-color: #4ADE80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.55), 0 0 24px rgba(74, 222, 128, 0.35);
+}
+
+.seat-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 0 2px;
+}
+
+.seat-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-style {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.seat-chips {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.seat-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+}
+
+.seat-bet-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 18px;
+  flex-wrap: wrap;
+}
+
+.bet-chip {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFF8E6;
+  background: rgba(198, 150, 45, 0.34);
+  border: 1px solid rgba(244, 213, 133, 0.5);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-tag {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 7px;
+  letter-spacing: 0.01em;
+}
+.action-tag.fold { background: rgba(141, 67, 75, 0.45); color: #FECACA; }
+.action-tag.check { background: rgba(56, 189, 248, 0.2); color: #BAE6FD; }
+.action-tag.call { background: rgba(74, 158, 116, 0.3); color: #BBF7D0; }
+.action-tag.raise { background: rgba(226, 184, 87, 0.35); color: #FEF08A; }
+.action-tag.allin { background: rgba(220, 38, 38, 0.55); color: #FEE2E2; }
+
+.dealer-badge {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #F8E3A3, #B98A28);
+  color: #161108;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #FFF7DF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.blind-badge {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #1B2838;
+  color: #E2E8F0;
+  border: 1px solid rgba(255,255,255,0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Center board */
+.board-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: auto 0;
+  padding: 8px 0;
+}
+
+.pot-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 18, 12, 0.72);
+  border: 1.5px solid rgba(226, 184, 87, 0.55);
+  border-radius: 999px;
+  padding: 5px 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.pot-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pot-amount {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.community-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 82px;
+}
+
+.status-banner {
+  font-size: 13px;
+  font-weight: 600;
+  color: #F8F5EC;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px 14px;
+  text-align: center;
+  max-width: 96%;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Playing Cards */
+.card {
+  position: relative;
+  border-radius: 7px;
+  background: linear-gradient(170deg, #FFFDF8 0%, var(--cream) 72%, var(--cream-edge) 100%);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.38);
+  color: var(--ink-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+  font-family: "Barlow Condensed", "Bodoni Moda", sans-serif;
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+
+.card.red { color: var(--suit-red); }
+
+.card.small {
+  width: 32px;
+  height: 45px;
+  border-radius: 5px;
+  padding: 2px 3px;
+}
+.card.small .rank { font-size: 13px; font-weight: 800; line-height: 1; }
+.card.small .suit-mini { font-size: 11px; line-height: 1; }
+.card.small .suit-center { font-size: 16px; line-height: 1; align-self: flex-end; }
+
+.card.board {
+  width: clamp(50px, 13.5vw, 66px);
+  height: clamp(72px, 19.5vw, 94px);
+  padding: 5px;
+}
+.card.board .rank { font-size: clamp(19px, 4.8vw, 24px); font-weight: 800; line-height: 0.95; }
+.card.board .suit-mini { font-size: clamp(13px, 3.4vw, 16px); line-height: 1; }
+.card.board .suit-center { font-size: clamp(24px, 6.2vw, 31px); line-height: 1; align-self: flex-end; }
+
+.card.hero {
+  width: clamp(64px, 17vw, 78px);
+  height: clamp(92px, 24vw, 110px);
+  padding: 6px;
+  border-radius: 9px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.card.hero .rank { font-size: clamp(24px, 6.2vw, 29px); font-weight: 800; line-height: 0.95; }
+.card.hero .suit-mini { font-size: clamp(15px, 3.8vw, 18px); line-height: 1; }
+.card.hero .suit-center { font-size: clamp(30px, 7.6vw, 36px); line-height: 1; align-self: flex-end; }
+
+.card.back {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(226, 184, 87, 0.16),
+      rgba(226, 184, 87, 0.16) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(155deg, #1E3354 0%, #101D33 100%);
+  border: 1.5px solid #F3EBDC;
+}
+
+.card.slot {
+  background: rgba(0, 0, 0, 0.16);
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}
+
+.card.deal-in {
+  animation: dealIn 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.card.highlight {
+  box-shadow: 0 0 0 2.5px var(--gold-bright), 0 8px 20px rgba(244, 213, 133, 0.35);
+  transform: translateY(-4px);
+}
+
+@keyframes dealIn {
+  from { opacity: 0; transform: translateY(-14px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Hero area */
+.hero-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 4px;
+}
+
+.hero-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hand-strength-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #161108;
+  background: linear-gradient(135deg, #F5DC93, #D5A339);
+  border-radius: 999px;
+  padding: 3px 11px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.hero-seat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: rgba(7, 20, 13, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-seat.active-turn {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(244, 213, 133, 0.42), 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.hero-seat.winner {
+  border-color: #4ADE80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.55), 0 0 26px rgba(74, 222, 128, 0.38);
+}
+
+.hero-cards {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-cards .card.hero:first-child { transform: rotate(-3deg); }
+.hero-cards .card.hero:last-child { transform: rotate(3deg); }
+.hero-cards .card.hero.highlight:first-child { transform: rotate(-2deg) translateY(-5px); }
+.hero-cards .card.hero.highlight:last-child { transform: rotate(2deg) translateY(-5px); }
+
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 92px;
+}
+
+.hero-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hero-stack {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Action dock */
+.dock {
+  position: relative;
+  z-index: 12;
+  background: rgba(6, 16, 11, 0.92);
+  border-top: 1px solid rgba(226, 184, 87, 0.25);
+  padding: 9px 12px calc(var(--safe-bottom) + 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dock-inner {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.raise-bar {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 184, 87, 0.24);
+}
+.raise-bar.open { display: flex; }
+
+.raise-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.preset-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.34);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.preset-btn:active { background: rgba(226,184,87,0.3); }
+
+.raise-value {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+input[type="range"].raise-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.18);
+  outline: none;
+}
+input[type="range"].raise-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--gold-bright);
+  border: 2px solid #1A1408;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  cursor: pointer;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.action-btn {
+  min-height: 50px;
+  border-radius: 13px;
+  font-family: "Pretendard", sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  transition: transform 0.08s ease, opacity 0.15s ease;
+}
+
+.action-btn .sub {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-btn:active:not(:disabled) { transform: scale(0.95); }
+.action-btn:disabled { opacity: 0.35; cursor: default; }
+
+.btn-fold {
+  background: var(--btn-fold);
+  border-color: var(--btn-fold-border);
+  color: #FEE2E2;
+}
+.btn-call {
+  background: var(--btn-call);
+  border-color: var(--btn-call-border);
+  color: #DCFCE7;
+}
+.btn-raise {
+  background: linear-gradient(180deg, #F0CB6B 0%, var(--btn-raise) 100%);
+  border-color: #FCE6A6;
+  color: var(--btn-raise-ink);
+}
+
+.primary-wide-btn {
+  min-height: 52px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid #FCE6A6;
+  background: linear-gradient(180deg, #F0CB6B 0%, var(--btn-raise) 100%);
+  color: var(--btn-raise-ink);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.primary-wide-btn:active { transform: scale(0.97); }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.68);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 12px calc(var(--safe-bottom) + 14px);
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: #102018;
+  border: 1px solid rgba(226, 184, 87, 0.4);
+  border-radius: 20px;
+  padding: 18px 16px;
+  color: var(--text-main);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  font-size: 13px;
+}
+.rank-item .name { font-weight: 700; color: #FFF8E6; }
+.rank-item .desc { font-size: 12px; color: var(--text-muted); text-align: right; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-box {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.stat-box .label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+.stat-box .val {
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.blind-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.blind-opt {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.3);
+  color: var(--text-main);
+  font-family: "Barlow Condensed", "Pretendard", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.blind-opt.selected {
+  border-color: var(--gold-bright);
+  background: rgba(226, 184, 87, 0.24);
+  color: var(--gold-bright);
+}
+
+.danger-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  background: rgba(153, 27, 27, 0.35);
+  color: #FEE2E2;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (min-width: 720px) {
+  .opponents-row { gap: 14px; padding-top: 8px; }
+  .seat { padding: 10px 12px; }
+  .card.small { width: 40px; height: 56px; }
+  .card.small .rank { font-size: 15px; }
+  .card.small .suit-center { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="felt-oval" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-title">HOLD'EM</div>
+      <span class="meta-pill" id="blindPill">50 / 100</span>
+      <span class="meta-pill" id="handPill">#0</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기">소리</button>
+      <button class="icon-btn" id="ranksBtn" type="button">족보</button>
+      <button class="icon-btn" id="statsBtn" type="button">기록</button>
+    </div>
+  </header>
+
+  <main class="table-stage">
+    <section class="opponents-row" id="opponentsRow" aria-label="상대 플레이어"></section>
+
+    <section class="board-zone">
+      <div class="pot-wrap" id="potWrap">
+        <div class="pot-pill">
+          <span class="pot-label">POT</span>
+          <span class="pot-amount" id="potAmount">0</span>
+        </div>
+      </div>
+      <div class="community-row" id="communityRow" aria-label="커뮤니티 카드"></div>
+      <div class="status-banner" id="statusBanner">새 게임을 시작할 준비가 됐어요</div>
+    </section>
+
+    <section class="hero-area">
+      <div class="hero-badge-row" id="heroBadgeRow"></div>
+      <div class="hero-seat" id="heroSeat">
+        <div class="hero-cards" id="heroCards"></div>
+        <div class="hero-info">
+          <div class="hero-name">플레이어 (나)</div>
+          <div class="hero-stack" id="heroStack">10,000</div>
+          <div class="seat-bet-row" id="heroBetRow" style="justify-content:flex-start;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dock">
+    <div class="dock-inner">
+      <div class="raise-bar" id="raiseBar">
+        <div class="raise-top">
+          <div class="preset-row">
+            <button class="preset-btn" type="button" data-preset="min">최소</button>
+            <button class="preset-btn" type="button" data-preset="half">½ 팟</button>
+            <button class="preset-btn" type="button" data-preset="pot">팟</button>
+            <button class="preset-btn" type="button" data-preset="allin">올인</button>
+          </div>
+          <div class="raise-value" id="raiseValue">200</div>
+        </div>
+        <input class="raise-slider" id="raiseSlider" type="range" min="200" max="10000" step="50" value="200">
+      </div>
+
+      <div class="action-row" id="actionRow">
+        <button class="action-btn btn-fold" id="foldBtn" type="button">폴드</button>
+        <button class="action-btn btn-call" id="callBtn" type="button">체크</button>
+        <button class="action-btn btn-raise" id="raiseBtn" type="button">베팅</button>
+      </div>
+
+      <button class="primary-wide-btn" id="nextHandBtn" type="button" style="display:none;">새 핸드 시작</button>
+    </div>
+  </footer>
+</div>
+
+<!-- Hand Rankings Modal -->
+<div class="modal-backdrop" id="ranksModal" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">포커 족보 순위</div>
+      <button class="icon-btn" type="button" id="closeRanksBtn">닫기</button>
+    </div>
+    <div class="rank-list">
+      <div class="rank-item"><span class="name">1. 로열 플러시</span><span class="desc">같은 무늬 A-K-Q-J-10</span></div>
+      <div class="rank-item"><span class="name">2. 스트레이트 플러시</span><span class="desc">같은 무늬 연속 5장</span></div>
+      <div class="rank-item"><span class="name">3. 포카드</span><span class="desc">같은 숫자 4장</span></div>
+      <div class="rank-item"><span class="name">4. 풀 하우스</span><span class="desc">트리플 + 원페어</span></div>
+      <div class="rank-item"><span class="name">5. 플러시</span><span class="desc">같은 무늬 5장</span></div>
+      <div class="rank-item"><span class="name">6. 스트레이트</span><span class="desc">연속된 숫자 5장 (A-2-3-4-5 가능)</span></div>
+      <div class="rank-item"><span class="name">7. 트리플</span><span class="desc">같은 숫자 3장</span></div>
+      <div class="rank-item"><span class="name">8. 투페어</span><span class="desc">서로 다른 페어 2쌍</span></div>
+      <div class="rank-item"><span class="name">9. 원페어</span><span class="desc">같은 숫자 2장</span></div>
+      <div class="rank-item"><span class="name">10. 하이카드</span><span class="desc">가장 높은 카드 1장</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats & Settings Modal -->
+<div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">내 기록 · 설정</div>
+      <button class="icon-btn" type="button" id="closeStatsBtn">닫기</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="label">총 핸드</div><div class="val" id="stHands">0</div></div>
+      <div class="stat-box"><div class="label">승리</div><div class="val" id="stWins">0</div></div>
+      <div class="stat-box"><div class="label">최대 팟</div><div class="val" id="stBestPot">0</div></div>
+      <div class="stat-box"><div class="label">최고 족보</div><div class="val" id="stBestHand" style="font-size:17px;">-</div></div>
+    </div>
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; font-weight:700;">블라인드 레벨 (다음 핸드부터 적용)</div>
+    <div class="blind-options" id="blindOptions">
+      <button class="blind-opt" type="button" data-sb="25" data-bb="50">25 / 50</button>
+      <button class="blind-opt selected" type="button" data-sb="50" data-bb="100">50 / 100</button>
+      <button class="blind-opt" type="button" data-sb="100" data-bb="200">100 / 200</button>
+    </div>
+    <button class="danger-btn" type="button" id="rebuyBtn">칩 리바이 (전원 10,000으로 초기화)</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Sound Engine (safe AudioContext guard) ---------- */
+  const Sound = {
+    enabled: true,
+    ctx: null,
+    init() {
+      if (this.ctx) return this.ctx;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { this.ctx = new AC(); } catch (e) { return null; }
+      return this.ctx;
+    },
+    beep(freq, dur, type = 'triangle', vol = 0.08, delay = 0) {
+      if (!this.enabled) return;
+      const ctx = this.init();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    },
+    deal() { this.beep(520, 0.055, 'sine', 0.045); this.beep(310, 0.045, 'triangle', 0.03, 0.018); },
+    chip() { this.beep(1320, 0.05, 'triangle', 0.055); this.beep(1760, 0.04, 'sine', 0.04, 0.035); },
+    fold() { this.beep(220, 0.08, 'sine', 0.04); },
+    check() { this.beep(420, 0.05, 'triangle', 0.045); this.beep(420, 0.05, 'triangle', 0.035, 0.08); },
+    win() {
+      this.beep(523.25, 0.14, 'triangle', 0.08, 0);
+      this.beep(659.25, 0.14, 'triangle', 0.08, 0.1);
+      this.beep(783.99, 0.18, 'triangle', 0.09, 0.2);
+      this.beep(1046.5, 0.32, 'triangle', 0.09, 0.31);
+    }
+  };
+
+  /* ---------- Persistent Stats (one key per value) ---------- */
+  const lsGet = (k, def) => {
+    try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; }
+  };
+  const lsSet = (k, v) => {
+    try { localStorage.setItem(k, String(v)); } catch (e) {}
+  };
+
+  const HAND_NAMES = [
+    '하이카드', '원페어', '투페어', '트리플', '스트레이트',
+    '플러시', '풀 하우스', '포카드', '스트레이트 플러시', '로열 플러시'
+  ];
+
+  const state = {
+    stats: {
+      hands: Number(lsGet('th_hands', 0)) || 0,
+      wins: Number(lsGet('th_wins', 0)) || 0,
+      bestPot: Number(lsGet('th_best_pot', 0)) || 0,
+      bestHandIdx: Number(lsGet('th_best_hand_idx', -1)),
+      bestHandName: lsGet('th_best_hand', '-')
+    },
+    sb: Number(lsGet('th_sb', 50)) || 50,
+    bb: Number(lsGet('th_bb', 100)) || 100,
+    pendingSb: null,
+    pendingBb: null,
+    dealer: 0,
+    handNo: 0,
+    phase: 'idle', // idle, preflop, flop, turn, river, showdown
+    deck: [],
+    community: [],
+    currentBet: 0,
+    minRaise: 100,
+    turn: -1,
+    raiseOpen: false,
+    winners: [],
+    winningCards: new Set(),
+    busy: false,
+    players: [
+      { id: 0, name: '나', style: 'HERO', isHuman: true, stack: Math.max(0, Number(lsGet('th_bankroll', 10000)) || 10000), hand: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: '' },
+      { id: 1, name: '루카', style: 'TAG', isHuman: false, stack: 10000, hand: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: '', tight: 0.72, agg: 0.65, bluff: 0.12 },
+      { id: 2, name: '서연', style: 'LAG', isHuman: false, stack: 10000, hand: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: '', tight: 0.42, agg: 0.85, bluff: 0.30 },
+      { id: 3, name: '테오', style: '콜러', isHuman: false, stack: 10000, hand: [], bet: 0, totalBet: 0, folded: false, allIn: false, acted: false, lastAction: '', tight: 0.35, agg: 0.28, bluff: 0.08 }
+    ]
+  };
+  Sound.enabled = lsGet('th_sound', '1') !== '0';
+
+  /* ---------- Cards & Deck ---------- */
+  const SUITS = ['s', 'h', 'd', 'c'];
+  const SUIT_SYM = { s: '♠', h: '♥', d: '♦', c: '♣' };
+  const RANK_STR = { 2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'T',11:'J',12:'Q',13:'K',14:'A' };
+
+  function makeDeck() {
+    const d = [];
+    for (const s of SUITS) {
+      for (let r = 2; r <= 14; r++) {
+        d.push({ r, s, id: `${r}${s}` });
+      }
+    }
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [d[i], d[j]] = [d[j], d[i]];
+    }
+    return d;
+  }
+
+  /* ---------- Exact 5/7-Card Hand Evaluator ---------- */
+  function eval5(cards) {
+    const ranks = cards.map(c => c.r).sort((a, b) => b - a);
+    const suits = cards.map(c => c.s);
+    const isFlush = suits.every(s => s === suits[0]);
+
+    const uniq = [...new Set(ranks)];
+    let isStraight = false;
+    let straightHigh = 0;
+    if (uniq.length === 5) {
+      if (uniq[0] - uniq[4] === 4) {
+        isStraight = true;
+        straightHigh = uniq[0];
+      } else if (uniq[0] === 14 && uniq[1] === 5 && uniq[2] === 4 && uniq[3] === 3 && uniq[4] === 2) {
+        isStraight = true;
+        straightHigh = 5;
+      }
+    }
+
+    const counts = {};
+    for (const r of ranks) counts[r] = (counts[r] || 0) + 1;
+    const groups = Object.entries(counts)
+      .map(([r, c]) => ({ r: Number(r), c }))
+      .sort((a, b) => b.c - a.c || b.r - a.r);
+
+    let cat = 0;
+    let tie = [];
+    if (isFlush && isStraight) {
+      cat = straightHigh === 14 ? 9 : 8;
+      tie = [straightHigh];
+    } else if (groups[0].c === 4) {
+      cat = 7;
+      tie = [groups[0].r, groups[1].r];
+    } else if (groups[0].c === 3 && groups[1].c === 2) {
+      cat = 6;
+      tie = [groups[0].r, groups[1].r];
+    } else if (isFlush) {
+      cat = 5;
+      tie = ranks;
+    } else if (isStraight) {
+      cat = 4;
+      tie = [straightHigh];
+    } else if (groups[0].c === 3) {
+      cat = 3;
+      tie = [groups[0].r, ...groups.slice(1).map(g => g.r)];
+    } else if (groups[0].c === 2 && groups[1].c === 2) {
+      cat = 2;
+      const hi = Math.max(groups[0].r, groups[1].r);
+      const lo = Math.min(groups[0].r, groups[1].r);
+      tie = [hi, lo, groups[2].r];
+    } else if (groups[0].c === 2) {
+      cat = 1;
+      tie = [groups[0].r, ...groups.slice(1).map(g => g.r)];
+    } else {
+      cat = 0;
+      tie = ranks;
+    }
+    return { cat, tie, cards };
+  }
+
+  function cmpScore(a, b) {
+    if (a.cat !== b.cat) return a.cat - b.cat;
+    for (let i = 0; i < Math.max(a.tie.length, b.tie.length); i++) {
+      const av = a.tie[i] || 0;
+      const bv = b.tie[i] || 0;
+      if (av !== bv) return av - bv;
+    }
+    return 0;
+  }
+
+  function evalBest(cards) {
+    if (cards.length < 5) {
+      // Preflop / partial label
+      const ranks = cards.map(c => c.r).sort((a, b) => b - a);
+      const pair = ranks.length >= 2 && ranks[0] === ranks[1];
+      return {
+        cat: pair ? 1 : 0,
+        tie: ranks,
+        cards,
+        label: pair ? `원페어 (${RANK_STR[ranks[0]]})` : `${RANK_STR[ranks[0]] || ''} 하이`
+      };
+    }
+    let best = null;
+    const n = cards.length;
+    for (let i = 0; i < n - 4; i++) {
+      for (let j = i + 1; j < n - 3; j++) {
+        for (let k = j + 1; k < n - 2; k++) {
+          for (let l = k + 1; l < n - 1; l++) {
+            for (let m = l + 1; m < n; m++) {
+              const sc = eval5([cards[i], cards[j], cards[k], cards[l], cards[m]]);
+              if (!best || cmpScore(sc, best) > 0) best = sc;
+            }
+          }
+        }
+      }
+    }
+    best.label = HAND_NAMES[best.cat];
+    if (best.cat === 1) best.label = `원페어 (${RANK_STR[best.tie[0]]})`;
+    if (best.cat === 2) best.label = `투페어 (${RANK_STR[best.tie[0]]}·${RANK_STR[best.tie[1]]})`;
+    if (best.cat === 3) best.label = `트리플 (${RANK_STR[best.tie[0]]})`;
+    if (best.cat === 4) best.label = `스트레이트 (${RANK_STR[best.tie[0]]} 하이)`;
+    if (best.cat === 6) best.label = `풀 하우스 (${RANK_STR[best.tie[0]]})`;
+    return best;
+  }
+
+  function preflopStrength(hand) {
+    const [a, b] = hand.map(c => c.r).sort((x, y) => y - x);
+    const suited = hand[0].s === hand[1].s;
+    const pair = a === b;
+    let s = (a + b) / 28;
+    if (pair) s += 0.35 + (a / 14) * 0.25;
+    if (suited) s += 0.08;
+    const gap = a - b;
+    if (gap === 1) s += 0.06;
+    else if (gap === 2) s += 0.03;
+    if (a === 14) s += 0.09;
+    return Math.min(1, s);
+  }
+
+  function drawBonus(allCards) {
+    if (allCards.length < 5 || allCards.length >= 7) return 0;
+    const suitCounts = {};
+    for (const c of allCards) suitCounts[c.s] = (suitCounts[c.s] || 0) + 1;
+    let b = 0;
+    if (Object.values(suitCounts).some(v => v === 4)) b += 0.18;
+    const uniq = [...new Set(allCards.map(c => c.r))].sort((a, b) => a - b);
+    for (let i = 0; i <= uniq.length - 4; i++) {
+      if (uniq[i + 3] - uniq[i] <= 4) { b += 0.12; break; }
+    }
+    return b;
+  }
+
+  /* ---------- Side Pots Builder ---------- */
+  function buildPots() {
+    const contrib = state.players.map(p => p.totalBet);
+    const levels = [...new Set(contrib.filter(v => v > 0))].sort((a, b) => a - b);
+    const pots = [];
+    let prev = 0;
+    for (const lvl of levels) {
+      let amt = 0;
+      const eligible = [];
+      for (const p of state.players) {
+        if (p.totalBet > prev) {
+          amt += Math.min(p.totalBet, lvl) - prev;
+          if (!p.folded) eligible.push(p.id);
+        }
+      }
+      if (amt > 0) pots.push({ amount: amt, eligible });
+      prev = lvl;
+    }
+    return pots;
+  }
+
+  function totalPot() {
+    return state.players.reduce((s, p) => s + p.totalBet, 0);
+  }
+
+  /* ---------- DOM Refs ---------- */
+  const el = {
+    opponentsRow: document.getElementById('opponentsRow'),
+    communityRow: document.getElementById('communityRow'),
+    potWrap: document.getElementById('potWrap'),
+    potAmount: document.getElementById('potAmount'),
+    statusBanner: document.getElementById('statusBanner'),
+    heroBadgeRow: document.getElementById('heroBadgeRow'),
+    heroSeat: document.getElementById('heroSeat'),
+    heroCards: document.getElementById('heroCards'),
+    heroStack: document.getElementById('heroStack'),
+    heroBetRow: document.getElementById('heroBetRow'),
+    blindPill: document.getElementById('blindPill'),
+    handPill: document.getElementById('handPill'),
+    soundBtn: document.getElementById('soundBtn'),
+    ranksBtn: document.getElementById('ranksBtn'),
+    statsBtn: document.getElementById('statsBtn'),
+    raiseBar: document.getElementById('raiseBar'),
+    raiseSlider: document.getElementById('raiseSlider'),
+    raiseValue: document.getElementById('raiseValue'),
+    actionRow: document.getElementById('actionRow'),
+    foldBtn: document.getElementById('foldBtn'),
+    callBtn: document.getElementById('callBtn'),
+    raiseBtn: document.getElementById('raiseBtn'),
+    nextHandBtn: document.getElementById('nextHandBtn'),
+    ranksModal: document.getElementById('ranksModal'),
+    closeRanksBtn: document.getElementById('closeRanksBtn'),
+    statsModal: document.getElementById('statsModal'),
+    closeStatsBtn: document.getElementById('closeStatsBtn'),
+    stHands: document.getElementById('stHands'),
+    stWins: document.getElementById('stWins'),
+    stBestPot: document.getElementById('stBestPot'),
+    stBestHand: document.getElementById('stBestHand'),
+    blindOptions: document.getElementById('blindOptions'),
+    rebuyBtn: document.getElementById('rebuyBtn')
+  };
+
+  function fmt(n) { return Math.max(0, Math.floor(n)).toLocaleString('ko-KR'); }
+
+  function cardHTML(card, size = 'board', faceDown = false, extraClass = '') {
+    if (!card && !faceDown) return `<div class="card ${size} slot"></div>`;
+    if (faceDown) return `<div class="card ${size} back ${extraClass}"></div>`;
+    const isRed = card.s === 'h' || card.s === 'd';
+    const hl = state.winningCards.has(card.id) ? 'highlight' : '';
+    return `
+      <div class="card ${size} ${isRed ? 'red' : ''} ${hl} ${extraClass}">
+        <div>
+          <div class="rank">${RANK_STR[card.r]}</div>
+          <div class="suit-mini">${SUIT_SYM[card.s]}</div>
+        </div>
+        <div class="suit-center">${SUIT_SYM[card.s]}</div>
+      </div>
+    `;
+  }
+
+  function actionTagHTML(text) {
+    if (!text) return '';
+    let cls = 'call';
+    if (text.includes('폴드')) cls = 'fold';
+    else if (text.includes('체크')) cls = 'check';
+    else if (text.includes('올인')) cls = 'allin';
+    else if (text.includes('레이즈') || text.includes('베팅')) cls = 'raise';
+    return `<span class="action-tag ${cls}">${text}</span>`;
+  }
+
+  function seatPositions() {
+    const alive = state.players.filter(p => p.stack > 0 || p.totalBet > 0);
+    const d = state.dealer;
+    const sb = (d + 1) % 4;
+    const bb = (d + 2) % 4;
+    return { d, sb, bb, alive };
+  }
+
+  function render(statusText = null) {
+    if (statusText !== null) el.statusBanner.textContent = statusText;
+    el.blindPill.textContent = `${state.sb} / ${state.bb}`;
+    el.handPill.textContent = `#${state.handNo}`;
+    el.soundBtn.textContent = Sound.enabled ? '소리 ON' : '무음';
+
+    const { d, sb, bb } = seatPositions();
+    const showAll = state.phase === 'showdown';
+
+    // Opponents (seats 1,2,3)
+    el.opponentsRow.innerHTML = [1, 2, 3].map(idx => {
+      const p = state.players[idx];
+      const classes = ['seat'];
+      if (p.folded) classes.push('folded');
+      if (state.turn === idx && !showAll && state.phase !== 'idle') classes.push('active-turn');
+      if (state.winners.includes(idx)) classes.push('winner');
+
+      const dBadge = (state.phase !== 'idle' && d === idx) ? `<span class="dealer-badge">D</span>` : '';
+      const bBadge = (state.phase !== 'idle' && sb === idx) ? `<span class="blind-badge">SB</span>` :
+                     (state.phase !== 'idle' && bb === idx) ? `<span class="blind-badge">BB</span>` : '';
+      const reveal = showAll && !p.folded;
+      const cardsHtml = p.hand.length
+        ? p.hand.map(c => cardHTML(c, 'small', !reveal)).join('')
+        : cardHTML(null, 'small', false) + cardHTML(null, 'small', false);
+
+      return `
+        <div class="${classes.join(' ')}">
+          ${dBadge}${bBadge}
+          <div class="seat-head">
+            <span class="seat-name">${p.name}</span>
+            <span class="seat-style">${p.style}</span>
+          </div>
+          <div class="seat-chips">${fmt(p.stack)}</div>
+          <div class="seat-cards">${cardsHtml}</div>
+          <div class="seat-bet-row">
+            ${p.bet > 0 ? `<span class="bet-chip">${fmt(p.bet)}</span>` : ''}
+            ${actionTagHTML(p.lastAction)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Community cards & pots
+    let commHtml = '';
+    for (let i = 0; i < 5; i++) {
+      commHtml += state.community[i]
+        ? cardHTML(state.community[i], 'board', false, 'deal-in')
+        : cardHTML(null, 'board', false);
+    }
+    el.communityRow.innerHTML = commHtml;
+
+    el.potAmount.textContent = fmt(totalPot());
+
+    // Hero
+    const hero = state.players[0];
+    el.heroSeat.className = 'hero-seat'
+      + (state.turn === 0 && !showAll && state.phase !== 'idle' ? ' active-turn' : '')
+      + (state.winners.includes(0) ? ' winner' : '');
+    el.heroStack.textContent = fmt(hero.stack);
+    el.heroCards.innerHTML = hero.hand.length
+      ? hero.hand.map(c => cardHTML(c, 'hero', false, 'deal-in')).join('')
+      : cardHTML(null, 'hero', false) + cardHTML(null, 'hero', false);
+
+    let hBadges = '';
+    if (state.phase !== 'idle' && d === 0) hBadges += `<span class="meta-pill">딜러 D</span>`;
+    if (state.phase !== 'idle' && sb === 0) hBadges += `<span class="meta-pill">SB ${state.sb}</span>`;
+    if (state.phase !== 'idle' && bb === 0) hBadges += `<span class="meta-pill">BB ${state.bb}</span>`;
+    if (hero.hand.length === 2 && !hero.folded) {
+      const ev = evalBest([...hero.hand, ...state.community]);
+      hBadges += `<span class="hand-strength-pill">${ev.label}</span>`;
+    }
+    el.heroBadgeRow.innerHTML = hBadges;
+
+    el.heroBetRow.innerHTML =
+      (hero.bet > 0 ? `<span class="bet-chip">${fmt(hero.bet)}</span>` : '') +
+      actionTagHTML(hero.lastAction);
+
+    // Dock controls
+    const isHeroTurn = state.turn === 0 && !showAll && state.phase !== 'idle' && !hero.folded && !hero.allIn && !state.busy;
+    if (state.phase === 'idle' || showAll) {
+      el.actionRow.style.display = 'none';
+      el.raiseBar.classList.remove('open');
+      el.nextHandBtn.style.display = 'block';
+      el.nextHandBtn.textContent = hero.stack <= 0 ? '칩 리바이하고 새 게임' : (state.handNo === 0 ? '게임 시작' : '다음 핸드 시작');
+    } else {
+      el.nextHandBtn.style.display = 'none';
+      el.actionRow.style.display = 'grid';
+      const toCall = Math.max(0, state.currentBet - hero.bet);
+      el.foldBtn.disabled = !isHeroTurn;
+      el.callBtn.disabled = !isHeroTurn;
+      el.raiseBtn.disabled = !isHeroTurn || hero.stack <= toCall;
+
+      if (toCall === 0) {
+        el.callBtn.innerHTML = `체크<span class="sub">무료</span>`;
+      } else if (toCall >= hero.stack) {
+        el.callBtn.innerHTML = `올인 콜<span class="sub">${fmt(hero.stack)}</span>`;
+        el.raiseBtn.disabled = true;
+      } else {
+        el.callBtn.innerHTML = `콜<span class="sub">${fmt(toCall)}</span>`;
+      }
+
+      if (state.raiseOpen && isHeroTurn) {
+        el.raiseBtn.innerHTML = `확인<span class="sub">${fmt(Number(el.raiseSlider.value))}</span>`;
+      } else {
+        el.raiseBtn.innerHTML = (state.currentBet === 0 ? '베팅' : '레이즈') + `<span class="sub">올리기</span>`;
+      }
+      if (!isHeroTurn) el.raiseBar.classList.remove('open');
+    }
+  }
+
+  /* ---------- Game Flow ---------- */
+  function postBlind(p, amount) {
+    const paid = Math.min(p.stack, amount);
+    p.stack -= paid;
+    p.bet += paid;
+    p.totalBet += paid;
+    if (p.stack === 0) p.allIn = true;
+    return paid;
+  }
+
+  function startNewHand() {
+    if (state.players[0].stack <= 0) {
+      rebuyAll();
+    }
+    // Auto refill busted AIs so table stays full
+    for (let i = 1; i < 4; i++) {
+      if (state.players[i].stack < state.bb * 2) state.players[i].stack = 10000;
+    }
+    if (state.pendingSb !== null) {
+      state.sb = state.pendingSb;
+      state.bb = state.pendingBb;
+      state.pendingSb = null;
+      state.pendingBb = null;
+      lsSet('th_sb', state.sb);
+      lsSet('th_bb', state.bb);
+    }
+
+    state.handNo += 1;
+    state.dealer = (state.dealer + 1) % 4;
+    state.deck = makeDeck();
+    state.community = [];
+    state.currentBet = state.bb;
+    state.minRaise = state.bb;
+    state.phase = 'preflop';
+    state.raiseOpen = false;
+    state.winners = [];
+    state.winningCards = new Set();
+    state.busy = false;
+
+    for (const p of state.players) {
+      p.hand = [state.deck.pop(), state.deck.pop()];
+      p.bet = 0;
+      p.totalBet = 0;
+      p.folded = false;
+      p.allIn = false;
+      p.acted = false;
+      p.lastAction = '';
+    }
+
+    const sbIdx = (state.dealer + 1) % 4;
+    const bbIdx = (state.dealer + 2) % 4;
+    postBlind(state.players[sbIdx], state.sb);
+    postBlind(state.players[bbIdx], state.bb);
+
+    state.turn = (state.dealer + 3) % 4;
+    Sound.deal();
+    render(`프리플랍 · ${state.players[state.turn].name} 차례`);
+    scheduleNextIfAI();
+  }
+
+  function nextActiveSeat(fromIdx) {
+    for (let step = 1; step <= 4; step++) {
+      const idx = (fromIdx + step) % 4;
+      const p = state.players[idx];
+      if (!p.folded && !p.allIn) return idx;
+    }
+    return -1;
+  }
+
+  function activeNotFolded() {
+    return state.players.filter(p => !p.folded);
+  }
+
+  function isRoundOver() {
+    const alive = activeNotFolded();
+    if (alive.length <= 1) return true;
+    const canAct = alive.filter(p => !p.allIn);
+    if (canAct.length === 0) return true;
+    return canAct.every(p => p.acted && p.bet === state.currentBet);
+  }
+
+  function applyAction(idx, type, targetTotal = 0) {
+    const p = state.players[idx];
+    const toCall = Math.max(0, state.currentBet - p.bet);
+
+    if (type === 'fold') {
+      p.folded = true;
+      p.acted = true;
+      p.lastAction = '폴드';
+      Sound.fold();
+    } else if (type === 'check') {
+      p.acted = true;
+      p.lastAction = '체크';
+      Sound.check();
+    } else if (type === 'call') {
+      const paid = Math.min(p.stack, toCall);
+      p.stack -= paid;
+      p.bet += paid;
+      p.totalBet += paid;
+      p.acted = true;
+      if (p.stack === 0) {
+        p.allIn = true;
+        p.lastAction = '올인 콜';
+      } else {
+        p.lastAction = `콜 ${fmt(paid)}`;
+      }
+      Sound.chip();
+    } else if (type === 'raise') {
+      const maxTotal = p.bet + p.stack;
+      const clamped = Math.min(maxTotal, Math.max(targetTotal, p.bet + Math.min(p.stack, toCall)));
+      const diff = clamped - p.bet;
+      const raiseDelta = clamped - state.currentBet;
+      p.stack -= diff;
+      p.bet = clamped;
+      p.totalBet += diff;
+      p.acted = true;
+      if (p.stack === 0) p.allIn = true;
+      if (raiseDelta >= state.minRaise) state.minRaise = raiseDelta;
+      const wasBet = state.currentBet === 0;
+      if (clamped > state.currentBet) {
+        state.currentBet = clamped;
+        for (const q of state.players) {
+          if (q.id !== p.id && !q.folded && !q.allIn) q.acted = false;
+        }
+      }
+      p.lastAction = p.allIn ? `올인 ${fmt(clamped)}` : `${wasBet ? '베팅' : '레이즈'} ${fmt(clamped)}`;
+      Sound.chip();
+    }
+
+    if (idx === 0) lsSet('th_bankroll', state.players[0].stack);
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    if (activeNotFolded().length === 1) {
+      finishByFold();
+      return;
+    }
+    if (isRoundOver()) {
+      advanceStreet();
+      return;
+    }
+    const nxt = nextActiveSeat(state.turn);
+    if (nxt === -1) {
+      advanceStreet();
+      return;
+    }
+    state.turn = nxt;
+    render(`${phaseLabel()} · ${state.players[nxt].name} 차례`);
+    scheduleNextIfAI();
+  }
+
+  function phaseLabel() {
+    return ({ preflop: '프리플랍', flop: '플랍', turn: '턴', river: '리버', showdown: '쇼다운' })[state.phase] || '';
+  }
+
+  function advanceStreet() {
+    for (const p of state.players) {
+      p.bet = 0;
+      p.acted = false;
+      if (!p.folded && !p.allIn) p.lastAction = '';
+    }
+    state.currentBet = 0;
+    state.minRaise = state.bb;
+    state.raiseOpen = false;
+
+    if (state.phase === 'preflop') {
+      state.phase = 'flop';
+      state.community.push(state.deck.pop(), state.deck.pop(), state.deck.pop());
+      Sound.deal();
+    } else if (state.phase === 'flop') {
+      state.phase = 'turn';
+      state.community.push(state.deck.pop());
+      Sound.deal();
+    } else if (state.phase === 'turn') {
+      state.phase = 'river';
+      state.community.push(state.deck.pop());
+      Sound.deal();
+    } else {
+      doShowdown();
+      return;
+    }
+
+    // If only 1 or 0 players can act, run out remaining streets smoothly
+    const canAct = activeNotFolded().filter(p => !p.allIn);
+    if (canAct.length <= 1) {
+      state.turn = -1;
+      render(`${phaseLabel()} 오픈!`);
+      setTimeout(() => advanceStreet(), 700);
+      return;
+    }
+
+    state.turn = nextActiveSeat(state.dealer);
+    render(`${phaseLabel()} · ${state.players[state.turn].name} 차례`);
+    scheduleNextIfAI();
+  }
+
+  function finishByFold() {
+    const winner = activeNotFolded()[0];
+    const pot = totalPot();
+    winner.stack += pot;
+    state.phase = 'showdown';
+    state.turn = -1;
+    state.winners = [winner.id];
+    recordHandResult(winner.id === 0, pot, null);
+    Sound.win();
+    render(`${winner.name} 승리! (+${fmt(pot)} 칩)`);
+  }
+
+  function doShowdown() {
+    state.phase = 'showdown';
+    state.turn = -1;
+
+    const scores = {};
+    for (const p of state.players) {
+      if (!p.folded) scores[p.id] = evalBest([...p.hand, ...state.community]);
+    }
+
+    const pots = buildPots();
+    const wonMap = {};
+    const winningCards = new Set();
+    let bestHeroHand = null;
+
+    for (const pot of pots) {
+      const elig = pot.eligible.length ? pot.eligible : activeNotFolded().map(p => p.id);
+      let top = null;
+      let champs = [];
+      for (const id of elig) {
+        const sc = scores[id];
+        if (!top || cmpScore(sc, top) > 0) {
+          top = sc;
+          champs = [id];
+        } else if (cmpScore(sc, top) === 0) {
+          champs.push(id);
+        }
+      }
+      const share = Math.floor(pot.amount / champs.length);
+      let rem = pot.amount - share * champs.length;
+      for (const cid of champs) {
+        const add = share + (rem > 0 ? 1 : 0);
+        rem = Math.max(0, rem - 1);
+        state.players[cid].stack += add;
+        wonMap[cid] = (wonMap[cid] || 0) + add;
+        if (scores[cid]) scores[cid].cards.forEach(c => winningCards.add(c.id));
+      }
+    }
+
+    if (!state.players[0].folded) bestHeroHand = scores[0];
+    state.winners = Object.keys(wonMap).map(Number);
+    state.winningCards = winningCards;
+
+    const heroWon = wonMap[0] || 0;
+    recordHandResult(heroWon > 0, heroWon, bestHeroHand);
+
+    const summary = state.winners
+      .map(id => `${state.players[id].name} (${scores[id].label}) +${fmt(wonMap[id])}`)
+      .join(' · ');
+    Sound.win();
+    render(summary);
+  }
+
+  function recordHandResult(heroWon, heroGain, heroScore) {
+    state.stats.hands += 1;
+    lsSet('th_hands', state.stats.hands);
+    if (heroWon) {
+      state.stats.wins += 1;
+      lsSet('th_wins', state.stats.wins);
+      if (heroGain > state.stats.bestPot) {
+        state.stats.bestPot = heroGain;
+        lsSet('th_best_pot', heroGain);
+      }
+    }
+    if (heroScore && heroScore.cat > state.stats.bestHandIdx) {
+      state.stats.bestHandIdx = heroScore.cat;
+      state.stats.bestHandName = HAND_NAMES[heroScore.cat];
+      lsSet('th_best_hand_idx', heroScore.cat);
+      lsSet('th_best_hand', state.stats.bestHandName);
+    }
+    lsSet('th_bankroll', state.players[0].stack);
+  }
+
+  /* ---------- AI Decision ---------- */
+  function scheduleNextIfAI() {
+    if (state.turn <= 0 || state.phase === 'showdown' || state.phase === 'idle') return;
+    state.busy = true;
+    setTimeout(() => {
+      state.busy = false;
+      if (state.turn <= 0 || state.phase === 'showdown') return;
+      const p = state.players[state.turn];
+      const toCall = Math.max(0, state.currentBet - p.bet);
+      const pot = totalPot();
+
+      let strength = state.community.length === 0
+        ? preflopStrength(p.hand)
+        : Math.min(1, evalBest([...p.hand, ...state.community]).cat / 7.5 + 0.16 + drawBonus([...p.hand, ...state.community]));
+
+      // Add small natural variance
+      const jitter = (Math.random() - 0.5) * 0.14;
+      const s = Math.max(0, Math.min(1, strength + jitter));
+      const potOdds = toCall > 0 ? toCall / (pot + toCall) : 0;
+      const shouldBluff = Math.random() < p.bluff && state.community.length >= 3;
+
+      if (toCall === 0) {
+        if ((s > p.tight * 0.85 || shouldBluff) && Math.random() < p.agg && p.stack > state.bb) {
+          const betAmt = Math.min(p.stack, Math.max(state.bb, Math.round((pot * (0.45 + Math.random() * 0.35)) / 50) * 50));
+          applyAction(p.id, 'raise', p.bet + betAmt);
+        } else {
+          applyAction(p.id, 'check');
+        }
+      } else {
+        if (s > 0.78 && Math.random() < p.agg && p.stack > toCall + state.bb) {
+          const raiseTo = Math.min(p.bet + p.stack, state.currentBet + Math.max(state.minRaise, Math.round((pot * 0.6) / 50) * 50));
+          applyAction(p.id, 'raise', raiseTo);
+        } else if (s + 0.18 > potOdds + (p.tight * 0.32) || (p.style === '콜러' && toCall <= p.stack * 0.35)) {
+          applyAction(p.id, 'call');
+        } else {
+          applyAction(p.id, 'fold');
+        }
+      }
+    }, 520 + Math.random() * 340);
+  }
+
+  /* ---------- UI Event Handlers ---------- */
+  function openRaiseSlider() {
+    const hero = state.players[0];
+    const toCall = Math.max(0, state.currentBet - hero.bet);
+    const minTotal = Math.min(hero.bet + hero.stack, state.currentBet + Math.max(state.minRaise, state.bb));
+    const maxTotal = hero.bet + hero.stack;
+    el.raiseSlider.min = minTotal;
+    el.raiseSlider.max = maxTotal;
+    el.raiseSlider.step = Math.max(25, Math.floor(state.bb / 2));
+    const def = Math.min(maxTotal, Math.max(minTotal, state.currentBet + Math.round((totalPot() * 0.5) / 50) * 50));
+    el.raiseSlider.value = def;
+    el.raiseValue.textContent = fmt(def);
+    state.raiseOpen = true;
+    el.raiseBar.classList.add('open');
+    render();
+  }
+
+  el.foldBtn.addEventListener('click', () => {
+    if (state.turn !== 0 || state.busy) return;
+    state.raiseOpen = false;
+    el.raiseBar.classList.remove('open');
+    applyAction(0, 'fold');
+  });
+
+  el.callBtn.addEventListener('click', () => {
+    if (state.turn !== 0 || state.busy) return;
+    state.raiseOpen = false;
+    el.raiseBar.classList.remove('open');
+    const toCall = Math.max(0, state.currentBet - state.players[0].bet);
+    applyAction(0, toCall === 0 ? 'check' : 'call');
+  });
+
+  el.raiseBtn.addEventListener('click', () => {
+    if (state.turn !== 0 || state.busy) return;
+    if (!state.raiseOpen) {
+      openRaiseSlider();
+    } else {
+      const target = Number(el.raiseSlider.value);
+      state.raiseOpen = false;
+      el.raiseBar.classList.remove('open');
+      applyAction(0, 'raise', target);
+    }
+  });
+
+  el.raiseSlider.addEventListener('input', () => {
+    el.raiseValue.textContent = fmt(Number(el.raiseSlider.value));
+    el.raiseBtn.innerHTML = `확인<span class="sub">${fmt(Number(el.raiseSlider.value))}</span>`;
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const hero = state.players[0];
+      const min = Number(el.raiseSlider.min);
+      const max = Number(el.raiseSlider.max);
+      const pot = totalPot();
+      let val = min;
+      const t = btn.dataset.preset;
+      if (t === 'half') val = state.currentBet + Math.round(pot * 0.5 / 50) * 50;
+      if (t === 'pot') val = state.currentBet + Math.round(pot / 50) * 50;
+      if (t === 'allin') val = max;
+      val = Math.min(max, Math.max(min, val));
+      el.raiseSlider.value = val;
+      el.raiseValue.textContent = fmt(val);
+      el.raiseBtn.innerHTML = `확인<span class="sub">${fmt(val)}</span>`;
+    });
+  });
+
+  el.nextHandBtn.addEventListener('click', startNewHand);
+
+  el.soundBtn.addEventListener('click', () => {
+    Sound.enabled = !Sound.enabled;
+    lsSet('th_sound', Sound.enabled ? '1' : '0');
+    if (Sound.enabled) Sound.chip();
+    render();
+  });
+
+  el.ranksBtn.addEventListener('click', () => el.ranksModal.classList.add('open'));
+  el.closeRanksBtn.addEventListener('click', () => el.ranksModal.classList.remove('open'));
+  el.ranksModal.addEventListener('click', (e) => { if (e.target === el.ranksModal) el.ranksModal.classList.remove('open'); });
+
+  function openStats() {
+    el.stHands.textContent = fmt(state.stats.hands);
+    el.stWins.textContent = fmt(state.stats.wins);
+    el.stBestPot.textContent = fmt(state.stats.bestPot);
+    el.stBestHand.textContent = state.stats.bestHandName || '-';
+    const activeSb = state.pendingSb !== null ? state.pendingSb : state.sb;
+    document.querySelectorAll('.blind-opt').forEach(b => {
+      b.classList.toggle('selected', Number(b.dataset.sb) === activeSb);
+    });
+    el.statsModal.classList.add('open');
+  }
+  el.statsBtn.addEventListener('click', openStats);
+  el.closeStatsBtn.addEventListener('click', () => el.statsModal.classList.remove('open'));
+  el.statsModal.addEventListener('click', (e) => { if (e.target === el.statsModal) el.statsModal.classList.remove('open'); });
+
+  document.querySelectorAll('.blind-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.pendingSb = Number(btn.dataset.sb);
+      state.pendingBb = Number(btn.dataset.bb);
+      document.querySelectorAll('.blind-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+
+  function rebuyAll() {
+    for (const p of state.players) p.stack = 10000;
+    lsSet('th_bankroll', 10000);
+  }
+
+  el.rebuyBtn.addEventListener('click', () => {
+    rebuyAll();
+    el.statsModal.classList.remove('open');
+    startNewHand();
+  });
+
+  /* ---------- Start First Screen ---------- */
+  render('새 핸드 시작을 눌러 첫 판을 돌려보세요 ♠️');
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
